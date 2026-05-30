@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="th" class="h-full">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stock Check</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Kanit', sans-serif; }
+    input[type="number"]::-webkit-inner-spin-button { opacity: 1; height: 32px; }
+    .fade-in { animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    body { box-sizing: border-box; }
+  </style>
+</head>
+<body class="h-full">
+  <div id="app" class="h-full w-full bg-slate-50 overflow-auto">
+    <div id="page-menu" class="fade-in p-6 max-w-md mx-auto">
+      <div class="flex justify-between items-center mb-8">
+        <h1 id="title-text" class="text-2xl font-bold text-slate-800">เช็คสต็อคร้านน้ำ</h1>
+        <button onclick="showHistory()" class="p-2 rounded-xl bg-white shadow-sm border border-slate-200 hover:bg-slate-100 transition">
+          <i data-lucide="history" class="w-5 h-5 text-slate-600"></i>
+        </button>
+      </div>
+      <p class="text-slate-500 mb-6">เลือกหมวดหมู่ที่ต้องการเช็คสต็อค</p>
+      <div class="space-y-4">
+        <div class="flex gap-2">
+          <button onclick="startCheck('ผงชง')" class="flex-1 p-5 bg-gradient-to-r from-amber-400 to-orange-400 text-white rounded-2xl text-lg font-medium shadow-md hover:shadow-lg hover:scale-[1.02] transition-all flex items-center justify-center gap-3">
+            <i data-lucide="coffee" class="w-6 h-6"></i> ผงชง
+          </button>
+          <button onclick="editCategory('ผงชง')" class="px-4 py-5 bg-white rounded-2xl shadow-md hover:bg-slate-100 transition border border-slate-200">
+            <i data-lucide="settings" class="w-5 h-5 text-slate-600"></i>
+          </button>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="startCheck('ท็อปปิ้ง')" class="flex-1 p-5 bg-gradient-to-r from-pink-400 to-rose-400 text-white rounded-2xl text-lg font-medium shadow-md hover:shadow-lg hover:scale-[1.02] transition-all flex items-center justify-center gap-3">
+            <i data-lucide="cherry" class="w-6 h-6"></i> ท็อปปิ้ง
+          </button>
+          <button onclick="editCategory('ท็อปปิ้ง')" class="px-4 py-5 bg-white rounded-2xl shadow-md hover:bg-slate-100 transition border border-slate-200">
+            <i data-lucide="settings" class="w-5 h-5 text-slate-600"></i>
+          </button>
+        </div>
+        <div class="flex gap-2">
+          <button onclick="startCheck('ภาชนะ')" class="flex-1 p-5 bg-gradient-to-r from-sky-400 to-blue-400 text-white rounded-2xl text-lg font-medium shadow-md hover:shadow-lg hover:scale-[1.02] transition-all flex items-center justify-center gap-3">
+            <i data-lucide="cup-soda" class="w-6 h-6"></i> ภาชนะ
+          </button>
+          <button onclick="editCategory('ภาชนะ')" class="px-4 py-5 bg-white rounded-2xl shadow-md hover:bg-slate-100 transition border border-slate-200">
+            <i data-lucide="settings" class="w-5 h-5 text-slate-600"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-name" class="fade-in p-6 max-w-md mx-auto hidden">
+      <button onclick="goHome()" class="mb-4 flex items-center gap-1 text-slate-500 hover:text-slate-700 transition">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับ
+      </button>
+      <h2 class="text-xl font-bold text-slate-800 mb-2">ใครเป็นคนเช็คสต็อค?</h2>
+      <p class="text-slate-500 mb-6">กรอกชื่อผู้เช็คสต็อค</p>
+      <input id="checker-input" type="text" placeholder="ชื่อ..." class="w-full p-4 text-lg rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:outline-none transition" onkeydown="if(event.key==='Enter')confirmName()">
+      <button onclick="confirmName()" class="w-full mt-4 p-4 bg-slate-800 text-white rounded-xl text-lg font-medium hover:bg-slate-700 transition">ถัดไป</button>
+    </div>
+
+    <div id="page-form" class="fade-in p-6 max-w-lg mx-auto hidden">
+      <button onclick="showPage('page-name')" class="mb-4 flex items-center gap-1 text-slate-500 hover:text-slate-700 transition">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับ
+      </button>
+      <div class="flex justify-between items-center mb-4">
+        <h2 id="form-title" class="text-xl font-bold text-slate-800"></h2>
+        <span id="form-checker" class="text-sm text-slate-400"></span>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="grid grid-cols-[1fr_100px_80px] gap-0 p-3 bg-slate-100 text-sm font-medium text-slate-500">
+          <span>รายการ</span><span class="text-center">จำนวน</span><span class="text-center">หน่วย</span>
+        </div>
+        <div id="form-items" class="divide-y divide-slate-50"></div>
+      </div>
+      <button onclick="saveStock()" id="save-btn" class="w-full mt-6 p-4 bg-green-500 text-white rounded-xl text-lg font-medium hover:bg-green-600 transition flex items-center justify-center gap-2">
+        <i data-lucide="save" class="w-5 h-5"></i> บันทึก
+      </button>
+    </div>
+
+    <div id="page-edit" class="fade-in p-6 max-w-lg mx-auto hidden">
+      <button onclick="goHome()" class="mb-4 flex items-center gap-1 text-slate-500 hover:text-slate-700 transition">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับ
+      </button>
+      <h2 id="edit-title" class="text-xl font-bold text-slate-800 mb-4"></h2>
+      <div id="edit-items" class="space-y-3 mb-6"></div>
+      <div class="flex gap-3">
+        <input id="new-item-name" type="text" placeholder="ชื่อรายการใหม่..." class="flex-1 p-3 rounded-lg border-2 border-slate-200 focus:border-blue-400 focus:outline-none transition">
+        <button onclick="addNewItem()" class="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition font-medium flex items-center gap-2">
+          <i data-lucide="plus" class="w-5 h-5"></i> เพิ่ม
+        </button>
+      </div>
+    </div>
+
+    <div id="page-history" class="fade-in p-6 max-w-lg mx-auto hidden">
+      <button onclick="goHome()" class="mb-4 flex items-center gap-1 text-slate-500 hover:text-slate-700 transition">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> กลับ
+      </button>
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-xl font-bold text-slate-800">ประวัติการเช็คสต็อค</h2>
+        <button onclick="clearAllHistory()" class="text-xs text-red-500 hover:text-red-700 transition underline">ลบประวัติทั้งหมด</button>
+      </div>
+      <input id="history-date" type="date" class="w-full p-3 rounded-xl border-2 border-slate-200 focus:border-blue-400 focus:outline-none mb-4 transition" onchange="filterHistory()">
+      <div id="history-list" class="space-y-3"></div>
+      <p id="history-empty" class="text-center text-slate-400 py-8 hidden">ไม่มีข้อมูล</p>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULT_ITEMS = {
+      'ผงชง': [
+        {name:'ลิ้นจี่',unit:'ถุง'},{name:'แอปเปิ้ล',unit:'ถุง'},{name:'สตรอเบอร์รี่',unit:'ถุง'},{name:'เสาวรส',unit:'ถุง'},{name:'ฮันนี่เลมอน',unit:'ถุง'},{name:'ฝรั่งกิมจู',unit:'ถุง'},{name:'ชามะนาว',unit:'ถุง'},{name:'ชาเขียวมะลิ',unit:'ถุง'},{name:'บลูฮาวาย',unit:'ถุง'},{name:'รสมะนาว',unit:'ถุง'},{name:'โกโก้',unit:'ถุง'},{name:'ชานมไต้หวัน',unit:'ถุง'},{name:'มัทฉะลาเต้',unit:'ถุง'},{name:'ชาไทย',unit:'ถุง'},{name:'เผือก',unit:'ถุง'},{name:'คาปูชิโน่',unit:'ถุง'},{name:'ซัมเมอร์มิกซ์',unit:'ถุง'},{name:'กล้วยหอม',unit:'ถุง'},{name:'มัทฉะพรีเมี่ยม',unit:'ถุง'},{name:'ดาร์กโกโก้',unit:'ถุง'},{name:'มะพร้าวน้ำหอม',unit:'ถุง'},{name:'ส้มไต้หวัน',unit:'ถุง'},{name:'นมฮอกไกโด',unit:'ถุง'},{name:'องุ่นเคียวโฮ',unit:'ถุง'},{name:'พีช',unit:'ถุง'},{name:'มะม่วง',unit:'ถุง'},{name:'มะยงชิด',unit:'ถุง'},{name:'กาแฟดำ',unit:'ถุง'},{name:'ผงอัญชัน',unit:'ถุง'},{name:'บานอฟฟี่',unit:'ถุง'},{name:'ลาเต้',unit:'ถุง'},{name:'มันม่วง',unit:'ถุง'},{name:'แคนตาลูป',unit:'ถุง'},{name:'ทุเรียน',unit:'ถุง'}
+      ],
+      'ท็อปปิ้ง': [
+        {name:'ไข่มุก',unit:'ถุง'},{name:'บุกบราวน์ชูการ์',unit:'ถุง'},{name:'มุกป๊อปสตรอว์เบอร์รี่',unit:'ถุง'},{name:'ฟรุตสลัด',unit:'ถุง'},{name:'วิปชีส',unit:'ถุง'}
+      ],
+      'ภาชนะ': [
+        {name:'แก้วปั่น',unit:'ถุง'},{name:'แก้ว',unit:'ถุง'},{name:'ฝา',unit:'ถุง'},{name:'หลอดเล็ก',unit:'ถุง'},{name:'หลอดใหญ่',unit:'ถุง'},{name:'ม้วนซีล',unit:'ถุง'},{name:'ถุงใส่แก้ว',unit:'ถุง'}
+      ]
+    };
+
+    // ตัวแปรเก็บ URL ของ Google Apps Script Web App
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwrzYsm1c5eTew-YBFiCz04KZl7onTTjCCTuF1VAiTtdu8SiBtNslV1v08PQRmiV4rCcw/exec';
+
+    let ITEMS = {};
+    let currentCategory = '';
+    let checkerName = '';
+    let allRecords = [];
+    let editingCategory = '';
+
+    function loadItems() {
+      const saved = localStorage.getItem('stock_items');
+      if (saved) {
+        ITEMS = JSON.parse(saved);
+      } else {
+        ITEMS = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+        saveItems();
+      }
+    }
+
+    function saveItems() {
+      localStorage.setItem('stock_items', JSON.stringify(ITEMS));
+    }
+
+    function loadHistory() {
+      const savedHistory = localStorage.getItem('stock_history');
+      if (savedHistory) {
+        allRecords = JSON.parse(savedHistory);
+      }
+    }
+
+    function showPage(id) {
+      document.querySelectorAll('#app > div').forEach(d => d.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+      document.getElementById(id).classList.add('fade-in');
+      lucide.createIcons();
+    }
+    
+    function goHome() { showPage('page-menu'); }
+
+    function editCategory(cat) {
+      editingCategory = cat;
+      document.getElementById('edit-title').textContent = 'จัดการรายการ: ' + cat;
+      document.getElementById('new-item-name').value = '';
+      renderEditItems();
+      showPage('page-edit');
+    }
+
+    function renderEditItems() {
+      const container = document.getElementById('edit-items');
+      container.innerHTML = ITEMS[editingCategory].map((item, i) => `
+        <div class="flex items-center justify-between bg-white p-3 rounded-lg border border-slate-200">
+          <span class="text-slate-700">${item.name} <span class="text-xs text-slate-400">(${item.unit})</span></span>
+          <button onclick="deleteItem(${i})" class="p-2 hover:bg-red-50 rounded-lg transition">
+            <i data-lucide="trash-2" class="w-4 h-4 text-red-500"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function deleteItem(idx) {
+      ITEMS[editingCategory].splice(idx, 1);
+      saveItems();
+      renderEditItems();
+      showToast('ลบรายการสำเร็จ ✓');
+    }
+
+    function addNewItem() {
+      const name = document.getElementById('new-item-name').value.trim();
+      if (!name) {
+        document.getElementById('new-item-name').classList.add('border-red-400');
+        return;
+      }
+      document.getElementById('new-item-name').classList.remove('border-red-400');
+      
+      ITEMS[editingCategory].push({ name: name, unit: 'ถุง' });
+      saveItems();
+      document.getElementById('new-item-name').value = '';
+      renderEditItems();
+      showToast('เพิ่มรายการสำเร็จ ✓');
+    }
+
+    function startCheck(cat) {
+      currentCategory = cat;
+      document.getElementById('checker-input').value = '';
+      showPage('page-name');
+      document.getElementById('checker-input').focus();
+    }
+
+    function confirmName() {
+      const name = document.getElementById('checker-input').value.trim();
+      if (!name) { document.getElementById('checker-input').classList.add('border-red-400'); return; }
+      document.getElementById('checker-input').classList.remove('border-red-400');
+      checkerName = name;
+      renderForm();
+      showPage('page-form');
+    }
+
+    function renderForm() {
+      document.getElementById('form-title').textContent = currentCategory;
+      document.getElementById('form-checker').textContent = 'โดย: ' + checkerName;
+      const container = document.getElementById('form-items');
+      container.innerHTML = '';
+      ITEMS[currentCategory].forEach((item, i) => {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-[1fr_100px_80px] gap-0 items-center p-3';
+        row.innerHTML = `
+          <span class="text-slate-700">${item.name}</span>
+          <input type="number" min="0" step="0.5" data-idx="${i}" class="stock-input w-full text-center p-2 rounded-lg border border-slate-200 focus:border-blue-400 focus:outline-none transition" placeholder="0">
+          <span class="text-center text-slate-400 text-sm">${item.unit}</span>
+        `;
+        container.appendChild(row);
+      });
+    }
+
+    // แก้ไขฟังก์ชันนี้เพื่อส่งข้อมูลไป Google Sheets
+    async function saveStock() {
+      const btn = document.getElementById('save-btn');
+      btn.disabled = true;
+      btn.innerHTML = 'กำลังบันทึกและส่งข้อมูล...';
+
+      const today = new Date().toISOString().split('T')[0];
+      const inputs = document.querySelectorAll('.stock-input');
+      const currentBatchRecords = [];
+
+      inputs.forEach(input => {
+        const idx = parseInt(input.dataset.idx);
+        const qty = parseFloat(input.value) || 0;
+        const item = ITEMS[currentCategory][idx];
+
+        const record = {
+          category: currentCategory,
+          item_name: item.name,
+          quantity: qty,
+          unit: item.unit,
+          checker_name: checkerName,
+          date: today
+        };
+
+        allRecords.push(record);
+        currentBatchRecords.push(record); // เก็บเฉพาะรอบนี้เพื่อส่ง API
+      });
+
+      // เซฟลง LocalStorage สำรองไว้ในเครื่องด้วย
+      localStorage.setItem('stock_history', JSON.stringify(allRecords));
+
+      // ส่งข้อมูลเข้า Google Sheets
+      if (GOOGLE_SCRIPT_URL && GOOGLE_SCRIPT_URL !== 'ใส่_URL_WEB_APP_ของตัวเองที่นี่') {
+        try {
+          const response = await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors', // ใช้ no-cors เนื่องจากเป็นข้อจำกัดปกติของ Apps Script Web App
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(currentBatchRecords)
+          });
+          showToast('บันทึกลงเครื่องและ Google Sheets สำเร็จ ✓');
+        } catch (error) {
+          console.error('Error sending data to Google Sheets:', error);
+          showToast('บันทึกลงเครื่องสำเร็จ แต่ส่งไป Google Sheets ล้มเหลว ❌');
+        }
+      } else {
+        showToast('บันทึกลงเครื่องสำเร็จ ✓ (ยังไม่ได้ตั้งค่า Google Sheets)');
+      }
+
+      btn.disabled = false;
+      btn.innerHTML = '<i data-lucide="save" class="w-5 h-5"></i> บันทึก';
+      lucide.createIcons();
+      setTimeout(goHome, 800);
+    }
+
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 bg-slate-800 text-white px-6 py-3 rounded-full shadow-lg text-sm font-medium z-50 fade-in text-center';
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 3500);
+    }
+
+    function showHistory() {
+      document.getElementById('history-date').value = new Date().toISOString().split('T')[0];
+      showPage('page-history');
+      filterHistory();
+    }
+
+    function filterHistory() {
+      const date = document.getElementById('history-date').value;
+      const filtered = allRecords.filter(r => r.date === date);
+      const container = document.getElementById('history-list');
+      const empty = document.getElementById('history-empty');
+
+      if (!filtered.length) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const groups = {};
+      filtered.forEach(r => {
+        const key = r.category + '|' + r.checker_name;
+        if (!groups[key]) groups[key] = { category: r.category, checker: r.checker_name, items: [] };
+        groups[key].items.push(r);
+      });
+
+      container.innerHTML = Object.values(groups).map(g => `
+        <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-100">
+          <div class="flex justify-between items-center mb-2">
+            <span class="font-medium text-slate-800">${g.category}</span>
+            <span class="text-xs text-slate-400">โดย ${g.checker}</span>
+          </div>
+          <div class="space-y-1 text-sm text-slate-600">
+            ${g.items.map(it => `<div class="flex justify-between"><span>${it.item_name}</span><span>${it.quantity} ${it.unit}</span></div>`).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function clearAllHistory() {
+      if(confirm('คุณแน่ใจหรือไม่ว่าต้องการลบประวัติการเช็คสต็อคทั้งหมดในเครื่องนี้? (ข้อมูลใน Google Sheets จะไม่ถูกลบ)')) {
+        allRecords = [];
+        localStorage.removeItem('stock_history');
+        filterHistory();
+        showToast('ลบประวัติในเครื่องทั้งหมดแล้ว');
+      }
+    }
+
+    (() => {
+      loadItems();
+      loadHistory();
+      lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
